@@ -34,6 +34,8 @@ Python/FastAPI/Pydantic is the backend default. Use a different backend stack wh
 
 Choose supported, compatible runtime and package versions for the project. Record Python constraints, the frontend runtime requirement and package-manager version. Use existing pins when present. Commit dependency lockfiles and install with `uv sync --locked` and `pnpm install --frozen-lockfile` after generating the initial locks. Use `uv run` for Python commands; use locked execution for reproducible workflows.
 
+Write explicit parameter and return type annotations for Python functions and methods, including `-> None` where appropriate, and annotate class attributes. Use typed models, dataclasses or TypedDict for structured data; keep `Any` and type-check suppression narrow and justified. Use TypeScript types for public contracts and component props, retaining inference for straightforward local values.
+
 Run mypy for Python and TypeScript checking for frontend code. Prefer strict checks for new application modules; scope exceptions to dependencies that need them. Respect an existing repository's type-checking tool rather than adding a competing tool. Use pytest for Python tests and appropriate frontend tests. Ruff may supplement Black for linting when useful; keep formatting responsibility clear.
 
 ## Project shape
@@ -97,6 +99,14 @@ Use tracked PIDs/process groups and identity checks for background apps. Shut do
 
 Prefer JSON structured application logs, with one JSON object per line. For Python, use standard logging with a JSON formatter; use structlog when it simplifies structured context. Include a UTC timestamp, severity, service/logger, event or message, and request/job identifiers when applicable. Preserve exception details as structured fields. Keep levels configurable and exclude secrets and sensitive request bodies. Capture third-party development-tool output as emitted; it need not be JSON. Containers emit application JSON logs to stdout/stderr for the container runtime to collect. Provide lightweight liveness and dependency-aware readiness checks for services.
 
+## Pre-commit hooks
+
+Use `pre-commit` in Git repositories and commit `.pre-commit-config.yaml`. Include Black for Python, applicable lint checks, trailing-whitespace and end-of-file checks, YAML validation, and secret/private-key detection. Pin remote hook revisions and keep checks relevant to the files and languages present.
+
+Run Python type checking through the project's uv-managed environment and frontend checks through pnpm so hooks use the same dependencies and configuration as development and CI. For whole-project checks such as mypy, use a local hook with an explicit working directory and `pass_filenames: false`; scope it to relevant file changes. Configure checks to use installed, locked dependencies instead of installing packages or generating lockfiles during a commit.
+
+Install hooks during development setup once dependencies are available, using `uv run --locked pre-commit install` for uv-managed projects or the equivalent configured tooling. Include pre-commit in the project's development dependencies. Provide `make hooks` for installation and `make pre-commit` for `pre-commit run --all-files`. Document both commands. Keep fast formatting, linting, typing and secret checks in the commit workflow; run the full deterministic suite through `make check` and CI, with infrastructure and external-service tests remaining explicit.
+
 ## Repository conventions
 
 Ignore `.env`, environment variants containing secrets, virtual environments, generated runtime data, logs and PIDs. Keep `.env.example`, source templates and lockfiles tracked. Document first setup, configuration, migration, development, quality checks and containerized production use in README. Record project-specific working conventions in AGENTS.md.
@@ -115,6 +125,6 @@ Types: `chore`, `docs`, `feat`, `fix`, `refactor`, `style`, `test`. Scopes: `bac
 
 ## Completion
 
-Verify the capabilities actually implemented: locked installs, formatting and type checks, relevant tests, production configuration validation, fresh migrations and safe repeated setup. Test repeated environment generation with synthetic credentials. Run infrastructure-dependent checks when the services are available and authorized. Report checks not run and the concrete reason rather than claiming unverified success.
+Verify the capabilities actually implemented: locked installs, formatting and type checks, installed hooks and a successful all-files pre-commit run where configured, relevant tests, production configuration validation, fresh migrations and safe repeated setup. Test repeated environment generation with synthetic credentials. Run infrastructure-dependent checks when the services are available and authorized. Report checks not run and the concrete reason rather than claiming unverified success.
 
 Finish with the selected stack, relevant commands, files changed and validation results. Keep unresolved product decisions explicit. Document all required dependencies and configuration within the project.
